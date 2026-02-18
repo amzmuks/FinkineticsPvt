@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finkinetics - Independent External Model Validation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Source Sans 3', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; }
+
+        header { background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: fixed; width: 100%; top: 0; z-index: 1000; }
+        nav { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0.7rem 2rem; }
+
+        .logo-container { display: flex; align-items: center; gap: 0.8rem; }
+        .logo-img { height: 65px; width: auto; object-fit: contain; }
+
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { text-decoration: none; color: #2c5f2d; font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover { color: #97d700; }
+
+        .hero { background: linear-gradient(135deg, #2c5f2d 0%, #1a3a1b 100%); color: white; padding: 140px 2rem 100px; margin-top: 85px; position: relative; overflow: hidden; }
+        .hero::before { content: ''; position: absolute; top: -50%; right: -10%; width: 600px; height: 600px; background: radial-gradient(circle, rgba(151,215,0,0.15) 0%, transparent 70%); border-radius: 50%; }
+        .hero-content { max-width: 1200px; margin: 0 auto; position: relative; }
+        .hero h1 { font-family: 'Playfair Display', serif; font-size: 3.2rem; margin-bottom: 1.2rem; line-height: 1.2; }
+        .hero p { font-size: 1.25rem; margin-bottom: 2.5rem; opacity: 0.92; max-width: 680px; font-weight: 300; }
+
+        .cta-button { background: #97d700; color: #1a3a1b; padding: 1rem 2.5rem; border: none; border-radius: 5px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: transform 0.3s, box-shadow 0.3s; text-decoration: none; display: inline-block; font-family: 'Source Sans 3', sans-serif; }
+        .cta-button:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(151, 215, 0, 0.4); }
+
+        section { padding: 90px 2rem; }
+        .section-inner { max-width: 1200px; margin: 0 auto; }
+        h2 { font-family: 'Playfair Display', serif; font-size: 2.6rem; color: #2c5f2d; margin-bottom: 1rem; text-align: center; }
+        .section-subtitle { text-align: center; color: #777; font-size: 1.1rem; margin-bottom: 3rem; font-weight: 300; }
+
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 1rem; }
+        .service-card { background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); transition: transform 0.3s, box-shadow 0.3s; border-top: 4px solid #97d700; }
+        .service-card:hover { transform: translateY(-5px); box-shadow: 0 12px 30px rgba(0,0,0,0.12); }
+        .service-card h3 { color: #2c5f2d; margin-bottom: 1rem; font-size: 1.3rem; font-family: 'Playfair Display', serif; }
+        .service-card p { color: #666; line-height: 1.8; font-size: 0.97rem; }
+
+        #about { background: #f8f9fa; }
+        .about-content { max-width: 800px; margin: 0 auto; text-align: center; }
+        .about-content p { font-size: 1.1rem; color: #555; margin-bottom: 1.5rem; line-height: 1.8; }
+        .expertise-list { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; margin-top: 2rem; }
+        .expertise-tag { background: #2c5f2d; color: white; padding: 0.6rem 1.4rem; border-radius: 25px; font-weight: 500; font-size: 0.95rem; }
+
+        #team { background: white; }
+        .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2.5rem; margin-top: 1rem; }
+        .team-card { background: #fff; border-radius: 14px; box-shadow: 0 6px 30px rgba(0,0,0,0.09); overflow: hidden; transition: transform 0.3s, box-shadow 0.3s; }
+        .team-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,0.14); }
+        .team-card-header { background: linear-gradient(135deg, #2c5f2d 0%, #1a3a1b 100%); padding: 2rem 2rem 1.5rem; }
+        .team-avatar { width: 72px; height: 72px; border-radius: 50%; background: #97d700; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 700; color: #1a3a1b; font-family: 'Playfair Display', serif; margin-bottom: 1rem; border: 3px solid rgba(255,255,255,0.3); }
+        .team-card-header h3 { color: white; font-family: 'Playfair Display', serif; font-size: 1.25rem; margin-bottom: 0.3rem; }
+        .team-role { color: #97d700; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.8px; }
+        .team-card-body { padding: 1.6rem 2rem 2rem; }
+        .team-specialty { display: inline-block; background: #edf7d0; color: #2c5f2d; padding: 0.35rem 1rem; border-radius: 20px; font-size: 0.88rem; font-weight: 600; margin-bottom: 1.2rem; }
+        .team-bio { color: #555; font-size: 0.97rem; line-height: 1.75; margin-bottom: 1.4rem; }
+        .team-credentials { border-top: 1px solid #f0f0f0; padding-top: 1.2rem; }
+        .credential-item { display: flex; align-items: flex-start; gap: 0.7rem; margin-bottom: 0.7rem; }
+        .credential-icon { width: 22px; height: 22px; background: #2c5f2d; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+        .credential-icon svg { width: 12px; height: 12px; fill: white; }
+        .credential-text { color: #444; font-size: 0.92rem; line-height: 1.5; }
+
+        #contact { background: linear-gradient(135deg, #2c5f2d 0%, #1a3a1b 100%); color: white; }
+        #contact h2 { color: white; }
+        #contact .section-subtitle { color: rgba(255,255,255,0.75); }
+        .contact-form { max-width: 600px; margin: 2rem auto 0; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+        .form-group input, .form-group textarea { width: 100%; padding: 0.85rem 1rem; border: none; border-radius: 6px; font-size: 1rem; font-family: 'Source Sans 3', sans-serif; }
+        .form-group textarea { resize: vertical; min-height: 130px; }
+
+        footer { background: #111f12; color: rgba(255,255,255,0.7); text-align: center; padding: 2.5rem; }
+        footer p { margin-bottom: 0.4rem; font-size: 0.95rem; }
+        footer .founded { color: #97d700; font-size: 0.85rem; margin-top: 0.5rem; }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hero h1 { font-size: 2rem; }
+            .hero p { font-size: 1.05rem; }
+            h2 { font-size: 2rem; }
+            .team-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo-container">
+                <img class="logo-img" src="data:image/jpeg;base64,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" alt="Finkinetics (Private) Limited Logo">
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#team">Our Team</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="home" style="padding:0; max-width:none;">
+        <div class="hero">
+            <div class="hero-content">
+                <h1>Independent External Model Validation for Banks</h1>
+                <p>Ensuring regulatory compliance and risk management excellence through rigorous, independent validation of your financial models.</p>
+                <a href="#contact" class="cta-button">Get Started</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="services">
+        <div class="section-inner">
+            <h2>Our Services</h2>
+            <p class="section-subtitle">Comprehensive model validation across all risk disciplines</p>
+            <div class="services-grid">
+                <div class="service-card">
+                    <h3>Credit Risk Models</h3>
+                    <p>Comprehensive validation of PD, LGD, and EAD models for IFRS 9, Basel III, and CECL compliance. We assess model conceptual soundness, implementation, and ongoing performance.</p>
+                </div>
+                <div class="service-card">
+                    <h3>Market Risk Models</h3>
+                    <p>Independent validation of VaR, Expected Shortfall, and stress testing models. We evaluate model methodology, backtesting procedures, and regulatory alignment.</p>
+                </div>
+                <div class="service-card">
+                    <h3>Operational Risk Models</h3>
+                    <p>Validation of loss distribution approaches, scenario analysis, and AMA models to ensure robust operational risk quantification and capital allocation.</p>
+                </div>
+                <div class="service-card">
+                    <h3>IFRS 9 / CECL Models</h3>
+                    <p>Specialized validation services for expected credit loss models, including forward-looking information incorporation and staging methodology assessment.</p>
+                </div>
+                <div class="service-card">
+                    <h3>Stress Testing</h3>
+                    <p>Validation of enterprise-wide stress testing frameworks, scenario design, and model integration to support CCAR, DFAST, and internal capital planning.</p>
+                </div>
+                <div class="service-card">
+                    <h3>Model Governance</h3>
+                    <p>Advisory services to establish robust model risk management frameworks, policies, and procedures aligned with regulatory expectations and best practices.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about">
+        <div class="section-inner">
+            <h2>About Finkinetics</h2>
+            <p class="section-subtitle">A specialist consultancy built on academic rigour and industry expertise</p>
+            <div class="about-content">
+                <p>Finkinetics (Private) Limited is a specialized consultancy providing independent external model validation services to banks and financial institutions worldwide. Founded in 2018, we have built a reputation for rigour, independence, and deep technical expertise.</p>
+                <p>Our team of experienced quantitative analysts, risk management professionals, and former regulators brings deep expertise in financial modeling, regulatory requirements, and industry best practices.</p>
+                <p>We provide objective, thorough assessments that help institutions meet regulatory expectations, improve model performance, and strengthen overall risk management capabilities.</p>
+                <div class="expertise-list">
+                    <span class="expertise-tag">Basel III/IV</span>
+                    <span class="expertise-tag">IFRS 9</span>
+                    <span class="expertise-tag">CECL</span>
+                    <span class="expertise-tag">SR 11-7</span>
+                    <span class="expertise-tag">Model Risk Management</span>
+                    <span class="expertise-tag">Stress Testing</span>
+                    <span class="expertise-tag">Machine Learning</span>
+                    <span class="expertise-tag">Risk Quantification</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="team">
+        <div class="section-inner">
+            <h2>Our Team</h2>
+            <p class="section-subtitle">Led by academics and practitioners with deep quantitative expertise</p>
+            <div class="team-grid">
+
+                <div class="team-card">
+                    <div class="team-card-header">
+                        <div class="team-avatar">CM</div>
+                        <h3>Dr. C. Murape</h3>
+                        <div class="team-role">MD &amp; Managing Consultant</div>
+                    </div>
+                    <div class="team-card-body">
+                        <span class="team-specialty">Financial Modelling Expert</span>
+                        <p class="team-bio">Dr. Murape leads Finkinetics as Managing Director and Managing Consultant, bringing a rare combination of academic leadership and hands-on financial modelling expertise. He is an active academic lecturer at NUST, Zimbabwe, and a Postdoctoral Fellow at UNISA, ensuring the firm's methodologies remain at the cutting edge of research and regulatory practice.</p>
+                        <div class="team-credentials">
+                            <div class="credential-item">
+                                <div class="credential-icon"><svg viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg></div>
+                                <span class="credential-text">BCom &amp; Masters in Finance — NUST, Zimbabwe</span>
+                            </div>
+                            <div class="credential-item">
+                                <div class="credential-icon"><svg viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg></div>
+                                <span class="credential-text">PhD in Finance — University of South Africa (UNISA)</span>
+                            </div>
+                            <div class="credential-item">
+                                <div class="credential-icon"><svg viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg></div>
+                                <span class="credential-text">Academic Lecturer — NUST, Zimbabwe</span>
+                            </div>
+                            <div class="credential-item">
+                                <div class="credential-icon"><svg viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg></div>
+                                <span class="credential-text">Postdoctoral Fellow — University of South Africa (UNISA)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="team-card">
+                    <div class="team-card-header">
+                        <div class="team-avatar">FM</div>
+                        <h3>Dr. F.K. Mutasa</h3>
+                        <div class="team-role">Lead Consultant</div>
+                    </div>
+                    <div class="team-card-body">
+                        <span class="team-specialty">Mathematical Modelling Expert</span>
+                        <p class="team-bio">Dr. Mutasa serves as Lead Consultant at Finkinetics and holds the position of Senior Lecturer at the University of Namibia. His deep expertise in applied mathematics underpins the firm's rigorous quantitative approach to model validation, covering stochastic modelling, numerical methods, and computational finance.</p>
+                        <div class="team-credentials">
+                            <div class="credential-item">
+                                <div class="credential-icon"><svg viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg></div>
+                                <span class="credential-text">BSc, MSc &amp; PhD in Applied Mathematics — NUST, Zimbabwe</span>
+                            </div>
+                            <div class="credential-item">
+                                <div class="credential-icon"><svg viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg></div>
+                                <span class="credential-text">Senior Lecturer — University of Namibia</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="team-card">
+                    <div class="team-card-header">
+                        <div class="team-avatar">AM</div>
+                        <h3>Amram Z. Mukawa</h3>
+                        <div class="team-role">Junior Analyst</div>
+                    </div>
+                    <div class="team-card-body">
+                        <span class="team-specialty">Model Analysis &amp; Quantitative Research</span>
+                        <p class="team-bio">Amram is responsible for quantitative model analysis at Finkinetics, contributing rigorous mathematical insight to validation engagements. He is currently pursuing the Financial Risk Manager (FRM) designation with GARP, strengthening his expertise at the intersection of applied mathematics and financial risk management.</p>
+                        <div class="team-credentials">
+                            <div class="credential-item">
+                                <div class="credential-icon"><svg viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg></div>
+                                <span class="credential-text">First Class Honours — BSc Applied Mathematics, NUST, Zimbabwe</span>
+                            </div>
+                            <div class="credential-item">
+                                <div class="credential-icon"><svg viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg></div>
+                                <span class="credential-text">FRM Candidate (in progress) — Global Association of Risk Professionals (GARP)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <div class="section-inner">
+            <h2>Contact Us</h2>
+            <p class="section-subtitle">Reach out to discuss your model validation requirements</p>
+            <form class="contact-form" onsubmit="handleSubmit(event)">
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="institution">Institution</label>
+                    <input type="text" id="institution" name="institution" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" required></textarea>
+                </div>
+                <button type="submit" class="cta-button">Send Message</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2018&ndash;2026 Finkinetics (Private) Limited. All rights reserved.</p>
+        <p>Independent External Model Validation Services</p>
+        <p class="founded">Established 2018</p>
+    </footer>
+
+    <script>
+        function handleSubmit(event) {
+            event.preventDefault();
+            alert('Thank you for your interest! We will contact you shortly.');
+            event.target.reset();
+        }
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+            });
+        });
+    </script>
+</body>
+</html>
